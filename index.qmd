@@ -46,7 +46,7 @@ sim_data <- tibble(
 sim_data
 ```
 
-**Analysis:** This table shows 10 basic simulations demonstrating the game mechanics. Notice how some outcomes are above $1,000 (heads: +50%) while others are below $600 (tails: -40%). The asymmetry creates the foundation for counter-intuitive results.
+
 
 ### Expected Value After 1 Coin Flip
 
@@ -71,9 +71,8 @@ cat("Tails outcome (-40%): $", tails_outcome, "\n")
 cat("Expected value after 1 flip: $", expected_value, "\n")
 ```
 
-**Analysis:** The expected value is POSITIVE ($1,050) - you expect your account to be worth MORE than $1,000 after one flip. This counter-intuitive result occurs because the asymmetric percentage gains/losses (+50% vs -40%) create positive expected value per flip, even though the game seems "fair" with equal 50/50 odds.
 
-## 1: The expected value after 1 flip is $1,050. This is because oyu have a 50 percent chance of winning 500$ (.5*1000), bringing your account to $1500 and a 50 percent chance of losing 400$ bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip.
+## 1/2: The expected value after 1 flip is $1,050. This is because you have a 50 percent chance of winning 500$ (.5*1000), bringing your account to $1500 and a 50 percent chance of losing 400$ bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip. This is a postive value so you would expect on any individual flip to end with more then you started with. 
 
 ### Time Series Simulation
 
@@ -140,7 +139,7 @@ ggplot(time_series_data, aes(x = period, y = balance)) +
 time_series_data
 ```
 
-**Analysis:** Would I be happy with this single simulation? Probably not! The balance fluctuates wildly - one bad streak of tails (40% losses) can devastate your account, while heads (50% gains) create huge swings. The path dependency is terrifying - early losses compound asymmetrically and can leave you with very little money. This demonstrates why single-path analysis can be misleading.
+## 3 I would not be happy as the account balance over time dwindled down. This is because after losing 40% you need to win 66% to gain back to what was lost. With each win only giving 50% over time the account balance will dwindle down. 
 
 ## 4: Multiple Simulations (100 runs)
 
@@ -225,7 +224,7 @@ summary_stats$Value <- ifelse(summary_stats$Statistic == "Probability > $1,000",
 knitr::kable(summary_stats, col.names = c("Statistic", "Value"))
 ```
 
-**Analysis:** Would I be happy with these results? ABSOLUTELY NOT! The distribution shows extreme right-skew - most outcomes cluster near zero (median much less than $1,000), but there's a long tail of huge winners. Probability of loss: ~65-70%. Despite positive expected value per flip, the geometric mean creates a system where you lose money most of the time. This violates our intuition about "fair" games!
+## 4 I would not be happy because the distribution shows a extreme skew to the right. This is because most outcomes are that you lose money and end up with less the 1,00$. Even though the expected value of the single flip is postive, over time the 40% drawdwons won't be won back without a larger then expedcted amount of wins.
 
 ## 5: Probability Analysis
 
@@ -263,7 +262,9 @@ cat("Probability of extreme success (>$100,000):",
     scales::percent(mean(final_balances > 100000), accuracy = 0.1), "\n")
 ```
 
-**Analysis:** Key finding - only ~35-40% probability of ending with more than your starting $1,000 balance. This is deeply counter-intuitive - each individual flip has positive expected value ($1,050 vs $1,000), but over 35 years of compounding, you lose money more often than you win. The asymmetric multipliers (×1.5 vs ×0.6) create a geometric mean < 1, guaranteeing most players lose despite the positive expected value per bet.
+## 5 The probabily of ending with an account balance over 1,000$ is around 21%. This is due to the fact that the 40$ drawdowns require a win rate greater then 50% to get back to starting balance. 
+
+
 
 ## The Counter-Intuitive Lesson
 
@@ -273,4 +274,136 @@ This demonstrates **path-dependent multiplicative processes** where:
 - Early losses are devastating due to asymmetric percentage changes
 - The "house edge" emerges from the mathematics of compounding, not from unfair odds
 
-**Moral:** Never play games with asymmetric percentage gains/losses over multiple rounds - the math works against you even when each individual bet favors you!
+Never play games with asymmetric percentage gains/losses over multiple rounds - the math works against you even when each individual bet favors you. 🎲💸
+
+## 6 New Game: 50% Account Bet Strategy
+
+Imagine you're offered this modified game: You start with $1,000 and **must bet exactly 50% of your current account balance** on each coin flip. Only this bet amount is affected by the +50%/-40% multiplier.
+
+- **Heads**: Bet amount × 1.5 (you win 50% more than your bet)
+- **Tails**: Bet amount × 0.6 (you lose 40% of your bet)
+- **Account balance**: Updated by adding/subtracting the win/loss
+- **Duration**: 35 years (annual bets)
+- **Goal**: End with more than starting balance
+
+This is different from the previous game where your entire balance was at risk!
+
+### New Game Simulation (100 runs)
+
+```{r}
+#| label: new-game-sim
+#| fig-cap: Distribution of final account balances - 50% betting strategy (100 simulations)
+#| echo: true
+#| cache: true
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Set seed for reproducibility
+set.seed(123)
+
+# Parameters
+initial_balance <- 1000
+n_years <- 35  # Age 20 to 55
+n_simulations <- 100
+
+# Function to simulate one complete game with 50% betting strategy
+simulate_new_game <- function(start_balance, years) {
+  balance <- start_balance
+  for (year in 1:years) {
+    # Bet exactly 50% of current balance
+    bet_amount <- balance * 0.5
+
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      # Heads: win 50% more than bet (+50% of bet)
+      win_amount <- bet_amount * 0.5  # This gives net win of 50% of bet amount
+      balance <- balance + win_amount
+    } else {
+      # Tails: lose 40% of bet
+      loss_amount <- bet_amount * 0.4
+      balance <- balance - loss_amount
+    }
+  }
+  return(balance)
+}
+
+# Run 100 simulations
+cat("Running", n_simulations, "simulations of the new 50% betting strategy game...\n")
+new_game_balances <- replicate(n_simulations, simulate_new_game(initial_balance, n_years))
+
+# Create data frame for plotting
+new_game_data <- tibble(
+  simulation = 1:n_simulations,
+  final_balance = new_game_balances
+)
+
+# Create distribution plot
+ggplot(new_game_data, aes(x = final_balance)) +
+  geom_histogram(bins = 30, fill = "lightblue", color = "black", alpha = 0.7) +
+  geom_vline(xintercept = initial_balance, color = "red", linetype = "dashed", linewidth = 1) +
+  annotate("text", x = initial_balance, y = Inf, label = "Starting Balance",
+           vjust = 1.5, hjust = 0.5, color = "red") +
+  scale_x_log10(labels = scales::dollar_format()) +
+  labs(
+    title = "New Game: 50% Account Betting Strategy",
+    subtitle = paste("Distribution after", n_years, "years (100 simulations)"),
+    x = "Final Balance (log scale)",
+    y = "Frequency",
+    caption = "Bet 50% of balance each year: Heads (+50% of bet), Tails (-40% of bet)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "gray50")
+  )
+
+# Summary statistics for new game
+new_game_stats <- data.frame(
+  Statistic = c("Mean Final Balance", "Median Final Balance",
+                "Min Final Balance", "Max Final Balance",
+                "Probability > $1,000", "Probability > $10,000"),
+  Value = c(mean(new_game_balances),
+            median(new_game_balances),
+            min(new_game_balances),
+            max(new_game_balances),
+            mean(new_game_balances > 1000),
+            mean(new_game_balances > 10000))
+)
+
+# Format the output
+new_game_stats$Value <- ifelse(new_game_stats$Statistic %in% c("Probability > $1,000", "Probability > $10,000"),
+                              scales::percent(new_game_stats$Value, accuracy = 0.1),
+                              scales::dollar(new_game_stats$Value, accuracy = 0.01))
+
+# Display summary table
+knitr::kable(new_game_stats, col.names = c("Statistic", "Value"),
+             caption = "Summary Statistics - New 50% Betting Strategy Game")
+```
+
+### Comparison: Old Game vs. New Game
+
+```{r}
+#| label: game-comparison
+#| echo: true
+
+# Calculate comparison statistics
+comparison <- data.frame(
+  Game = c("Original (Full Balance Risk)", "New (50% Bet Strategy)"),
+  `Mean Final Balance` = c(mean(final_balances), mean(new_game_balances)),
+  `Median Final Balance` = c(median(final_balances), median(new_game_balances)),
+  `Prob > $1,000` = c(mean(final_balances > 1000), mean(new_game_balances > 1000)),
+  `Prob > $10,000` = c(mean(final_balances > 10000), mean(new_game_balances > 10000))
+)
+
+comparison$`Prob > $1,000` <- scales::percent(comparison$`Prob > $1,000`, accuracy = 0.1)
+comparison$`Prob > $10,000` <- scales::percent(comparison$`Prob > $10,000`, accuracy = 0.1)
+comparison$`Mean Final Balance` <- scales::dollar(comparison$`Mean Final Balance`, accuracy = 0.01)
+comparison$`Median Final Balance` <- scales::dollar(comparison$`Median Final Balance`, accuracy = 0.01)
+
+knitr::kable(comparison,
+             caption = "Comparison: Original Game vs. New 50% Betting Strategy")
+```
+
+### Analysis of New Game Strategy
+
