@@ -300,7 +300,7 @@ suppressPackageStartupMessages(library(tidyverse))
 suppressPackageStartupMessages(library(ggplot2))
 
 # Set seed for reproducibility
-set.seed(123)
+set.seed(456)
 
 # Parameters
 initial_balance <- 1000
@@ -388,18 +388,22 @@ knitr::kable(new_game_stats, col.names = c("Statistic", "Value"),
 #| echo: true
 
 # Calculate comparison statistics
-comparison <- data.frame(
+comparison_raw <- data.frame(
   Game = c("Original (Full Balance Risk)", "New (50% Bet Strategy)"),
-  `Mean Final Balance` = c(mean(final_balances), mean(new_game_balances)),
-  `Median Final Balance` = c(median(final_balances), median(new_game_balances)),
-  `Prob > $1,000` = c(mean(final_balances > 1000), mean(new_game_balances > 1000)),
-  `Prob > $10,000` = c(mean(final_balances > 10000), mean(new_game_balances > 10000))
+  Mean_Balance = c(mean(final_balances), mean(new_game_balances)),
+  Median_Balance = c(median(final_balances), median(new_game_balances)),
+  Prob_1000 = c(mean(final_balances > 1000), mean(new_game_balances > 1000)),
+  Prob_10000 = c(mean(final_balances > 10000), mean(new_game_balances > 10000))
 )
 
-comparison$`Prob > $1,000` <- scales::percent(comparison$`Prob > $1,000`, accuracy = 0.1)
-comparison$`Prob > $10,000` <- scales::percent(comparison$`Prob > $10,000`, accuracy = 0.1)
-comparison$`Mean Final Balance` <- scales::dollar(comparison$`Mean Final Balance`, accuracy = 0.01)
-comparison$`Median Final Balance` <- scales::dollar(comparison$`Median Final Balance`, accuracy = 0.01)
+# Format for display
+comparison <- data.frame(
+  Game = comparison_raw$Game,
+  `Mean Final Balance` = scales::dollar(comparison_raw$Mean_Balance, accuracy = 0.01),
+  `Median Final Balance` = scales::dollar(comparison_raw$Median_Balance, accuracy = 0.01),
+  `Prob > $1,000` = scales::percent(comparison_raw$Prob_1000, accuracy = 0.1),
+  `Prob > $10,000` = scales::percent(comparison_raw$Prob_10000, accuracy = 0.1)
+)
 
 knitr::kable(comparison,
              caption = "Comparison: Original Game vs. New 50% Betting Strategy")
@@ -407,3 +411,4 @@ knitr::kable(comparison,
 
 ### Analysis of New Game Strategy
 
+## The new game strategy has a probability of ending with over 10,000$ of around 
