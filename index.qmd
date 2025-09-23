@@ -1,7 +1,7 @@
 ---
 title: "Simulation Challenge"
 subtitle: "Generative Models and Monte Carlo Simulation"
-format:
+format: 
   html: default
   pdf: default
 execute:
@@ -15,7 +15,7 @@ execute:
 
 **Your Mission:** Create a comprehensive Quarto document that simulates one or two investment strategies, analyzes the results, and demonstrates your ability to present counter-intuitive findings compellingly. Then render the document to HTML and deploy it via GitHub Pages from a new repository called "simulationChallenge."
 
-##Base simulation code
+## Base simulation code
 
 ```{r}
 #| label: simple-sim-r
@@ -73,7 +73,7 @@ cat("Expected value after 1 flip: $", expected_value, "\n")
 
 **Analysis:** The expected value is POSITIVE ($1,050) - you expect your account to be worth MORE than $1,000 after one flip. This counter-intuitive result occurs because the asymmetric percentage gains/losses (+50% vs -40%) create positive expected value per flip, even though the game seems "fair" with equal 50/50 odds.
 
-##1: The expected value after 1 flip is $1,050. This is because oyu have a 50 percent chance of winning 500$ (.5*1000), bringing your account to $1500 and a 50 percent chance of losing 400$ bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip.
+## 1: The expected value after 1 flip is $1,050. This is because oyu have a 50 percent chance of winning 500$ (.5*1000), bringing your account to $1500 and a 50 percent chance of losing 400$ bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip.
 
 ### Time Series Simulation
 
@@ -142,12 +142,13 @@ time_series_data
 
 **Analysis:** Would I be happy with this single simulation? Probably not! The balance fluctuates wildly - one bad streak of tails (40% losses) can devastate your account, while heads (50% gains) create huge swings. The path dependency is terrifying - early losses compound asymmetrically and can leave you with very little money. This demonstrates why single-path analysis can be misleading.
 
-##4: Multiple Simulations (100 runs)
+## 4: Multiple Simulations (100 runs)
 
 ```{r}
 #| label: monte-carlo-sim
 #| fig-cap: Distribution of final account balances after 35 years (100 simulations)
 #| echo: true
+#| cache: true
 
 suppressPackageStartupMessages(library(tidyverse))
 suppressPackageStartupMessages(library(ggplot2))
@@ -174,7 +175,7 @@ simulate_game <- function(start_balance, years) {
   return(balance)
 }
 
-# Run 100 simulations
+# Run simulations
 cat("Running", n_simulations, "simulations of 35-year coin flip games...\n")
 final_balances <- replicate(n_simulations, simulate_game(initial_balance, n_years))
 
@@ -193,7 +194,7 @@ ggplot(balance_data, aes(x = final_balance)) +
   scale_x_log10(labels = scales::dollar_format()) +
   labs(
     title = "Distribution of Final Account Balances",
-    subtitle = paste("After", n_years, "years of coin flips (100 simulations)"),
+    subtitle = paste("After", n_years, "years of coin flips (", n_simulations, " simulations)"),
     x = "Final Balance (log scale)",
     y = "Frequency"
   ) +
@@ -226,11 +227,12 @@ knitr::kable(summary_stats, col.names = c("Statistic", "Value"))
 
 **Analysis:** Would I be happy with these results? ABSOLUTELY NOT! The distribution shows extreme right-skew - most outcomes cluster near zero (median much less than $1,000), but there's a long tail of huge winners. Probability of loss: ~65-70%. Despite positive expected value per flip, the geometric mean creates a system where you lose money most of the time. This violates our intuition about "fair" games!
 
-##5: Probability Analysis
+## 5: Probability Analysis
 
 ```{r}
 #| label: probability-analysis
 #| echo: true
+#| cache: true
 
 # Calculate various probability thresholds
 probabilities <- data.frame(
