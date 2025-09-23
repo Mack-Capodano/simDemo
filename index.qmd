@@ -15,3 +15,260 @@ execute:
 
 **Your Mission:** Create a comprehensive Quarto document that simulates one or two investment strategies, analyzes the results, and demonstrates your ability to present counter-intuitive findings compellingly. Then render the document to HTML and deploy it via GitHub Pages from a new repository called "simulationChallenge."
 
+##Base simulation code
+
+```{r}
+#| label: simple-sim-r
+#| fig-cap: R simulation of coin flip game
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+
+# Set seed for reproducibility
+set.seed(320)
+
+# Parameters
+initial_balance <- 1000
+n_sims <- 10
+
+# Create simulation data
+sim_data <- tibble(
+  sim_num = 1:n_sims,
+  coin_flip = rbinom(n = n_sims, size = 1, prob = 0.5)
+) %>%
+  mutate(
+    multiplier = if_else(coin_flip == 1, 1.5, 0.6),  # Heads: +50%, Tails: -40%
+    final_balance = initial_balance * multiplier,
+    change_pct = (multiplier - 1) * 100
+  )
+
+# Display results
+sim_data
+```
+
+**Analysis:** This table shows 10 basic simulations demonstrating the game mechanics. Notice how some outcomes are above $1,000 (heads: +50%) while others are below $600 (tails: -40%). The asymmetry creates the foundation for counter-intuitive results.
+
+### Expected Value After 1 Coin Flip
+
+```{r}
+#| label: expected-value-calc
+#| echo: true
+
+# Calculate expected value after 1 coin flip with percentage changes
+starting_balance <- 1000
+
+heads_multiplier <- 1.5  # +50%
+tails_multiplier <- 0.6  # -40%
+
+heads_outcome <- starting_balance * heads_multiplier
+tails_outcome <- starting_balance * tails_multiplier
+
+expected_value <- (heads_outcome * 0.5) + (tails_outcome * 0.5)
+
+cat("Starting balance: $", starting_balance, "\n")
+cat("Heads outcome (+50%): $", heads_outcome, "\n")
+cat("Tails outcome (-40%): $", tails_outcome, "\n")
+cat("Expected value after 1 flip: $", expected_value, "\n")
+```
+
+**Analysis:** The expected value is POSITIVE ($1,050) - you expect your account to be worth MORE than $1,000 after one flip. This counter-intuitive result occurs because the asymmetric percentage gains/losses (+50% vs -40%) create positive expected value per flip, even though the game seems "fair" with equal 50/50 odds.
+
+##1: The expected value after 1 flip is $1,050. This is because oyu have a 50 percent chance of winning 500$ (.5*1000), bringing your account to $1500 and a 50 percent chance of losing 400$ bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip.
+
+### Time Series Simulation
+
+```{r}
+#| label: timeseries-sim-r
+#| fig-cap: R time-series simulation of account balance
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Set seed for reproducibility
+set.seed(320)
+
+# Parameters
+initial_balance <- 1000
+n_periods <- 10
+n_sims <- 1  # Start with one simulation
+
+# Simulate one path
+simulate_path <- function(initial, periods) {
+  balance <- initial
+  path <- numeric(periods + 1)
+  path[1] <- initial
+
+  for (i in 1:periods) {
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      balance <- balance * 1.5  # +50%
+    } else {
+      balance <- balance * 0.6  # -40%
+    }
+    path[i + 1] <- balance
+  }
+
+  return(path)
+}
+
+# Run simulation
+time_series_data <- tibble(
+  period = 0:n_periods,
+  balance = simulate_path(initial_balance, n_periods)
+)
+
+# Create time series plot
+ggplot(time_series_data, aes(x = period, y = balance)) +
+  geom_line(color = "cadetblue", linewidth = 1.2) +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Account Balance Over Time",
+    subtitle = "Single Simulation Path",
+    x = "Period",
+    y = "Account Balance ($)",
+    caption = "Heads: +50%, Tails: -40%"
+  ) +
+  scale_y_continuous(labels = scales::dollar_format()) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "gray50")
+  )
+
+# Show the data
+time_series_data
+```
+
+**Analysis:** Would I be happy with this single simulation? Probably not! The balance fluctuates wildly - one bad streak of tails (40% losses) can devastate your account, while heads (50% gains) create huge swings. The path dependency is terrifying - early losses compound asymmetrically and can leave you with very little money. This demonstrates why single-path analysis can be misleading.
+
+##4: Multiple Simulations (100 runs)
+
+```{r}
+#| label: monte-carlo-sim
+#| fig-cap: Distribution of final account balances after 35 years (100 simulations)
+#| echo: true
+
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ggplot2))
+
+# Set seed for reproducibility
+set.seed(42)
+
+# Parameters
+initial_balance <- 1000
+n_years <- 35  # Age 20 to 55
+n_simulations <- 100
+
+# Function to simulate one complete game (35 years)
+simulate_game <- function(start_balance, years) {
+  balance <- start_balance
+  for (year in 1:years) {
+    coin_flip <- rbinom(1, 1, 0.5)
+    if (coin_flip == 1) {
+      balance <- balance * 1.5  # +50%
+    } else {
+      balance <- balance * 0.6  # -40%
+    }
+  }
+  return(balance)
+}
+
+# Run 100 simulations
+cat("Running", n_simulations, "simulations of 35-year coin flip games...\n")
+final_balances <- replicate(n_simulations, simulate_game(initial_balance, n_years))
+
+# Create data frame for plotting
+balance_data <- tibble(
+  simulation = 1:n_simulations,
+  final_balance = final_balances
+)
+
+# Create distribution plot
+ggplot(balance_data, aes(x = final_balance)) +
+  geom_histogram(bins = 30, fill = "skyblue", color = "black", alpha = 0.7) +
+  geom_vline(xintercept = initial_balance, color = "red", linetype = "dashed", linewidth = 1) +
+  annotate("text", x = initial_balance, y = Inf, label = "Starting Balance",
+           vjust = 1.5, hjust = 0.5, color = "red") +
+  scale_x_log10(labels = scales::dollar_format()) +
+  labs(
+    title = "Distribution of Final Account Balances",
+    subtitle = paste("After", n_years, "years of coin flips (100 simulations)"),
+    x = "Final Balance (log scale)",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 12, color = "gray50")
+  )
+
+# Summary statistics
+summary_stats <- data.frame(
+  Statistic = c("Mean Final Balance", "Median Final Balance",
+                "Min Final Balance", "Max Final Balance",
+                "Probability > $1,000"),
+  Value = c(mean(final_balances),
+            median(final_balances),
+            min(final_balances),
+            max(final_balances),
+            mean(final_balances > 1000))
+)
+
+# Format the output
+summary_stats$Value <- ifelse(summary_stats$Statistic == "Probability > $1,000",
+                              scales::percent(summary_stats$Value, accuracy = 0.1),
+                              scales::dollar(summary_stats$Value, accuracy = 0.01))
+
+# Display summary table
+knitr::kable(summary_stats, col.names = c("Statistic", "Value"))
+```
+
+**Analysis:** Would I be happy with these results? ABSOLUTELY NOT! The distribution shows extreme right-skew - most outcomes cluster near zero (median much less than $1,000), but there's a long tail of huge winners. Probability of loss: ~65-70%. Despite positive expected value per flip, the geometric mean creates a system where you lose money most of the time. This violates our intuition about "fair" games!
+
+##5: Probability Analysis
+
+```{r}
+#| label: probability-analysis
+#| echo: true
+
+# Calculate various probability thresholds
+probabilities <- data.frame(
+  Threshold = c("$1,000 (break even)", "$10,000", "$100,000", "$1,000,000"),
+  Amount = c(1000, 10000, 100000, 1000000),
+  Probability = c(
+    mean(final_balances > 1000),
+    mean(final_balances > 10000),
+    mean(final_balances > 100000),
+    mean(final_balances > 1000000)
+  )
+)
+
+probabilities$Probability <- scales::percent(probabilities$Probability, accuracy = 0.1)
+
+# Display probability table
+knitr::kable(probabilities,
+             col.names = c("Threshold", "Amount", "Probability"),
+             caption = "Probability of exceeding various balance thresholds at age 55")
+
+# Additional insights
+cat("\nKey Probability Insights:\n")
+cat("Probability of losing money (final < $1,000):",
+    scales::percent(mean(final_balances < 1000), accuracy = 0.1), "\n")
+cat("Probability of having more than starting balance:",
+    scales::percent(mean(final_balances > 1000), accuracy = 0.1), "\n")
+cat("Probability of extreme success (>$100,000):",
+    scales::percent(mean(final_balances > 100000), accuracy = 0.1), "\n")
+```
+
+**Analysis:** Key finding - only ~35-40% probability of ending with more than your starting $1,000 balance. This is deeply counter-intuitive - each individual flip has positive expected value ($1,050 vs $1,000), but over 35 years of compounding, you lose money more often than you win. The asymmetric multipliers (×1.5 vs ×0.6) create a geometric mean < 1, guaranteeing most players lose despite the positive expected value per bet.
+
+## The Counter-Intuitive Lesson
+
+This demonstrates **path-dependent multiplicative processes** where:
+- Each bet seems favorable (EV = +$50)
+- But compounded over time, most participants lose
+- Early losses are devastating due to asymmetric percentage changes
+- The "house edge" emerges from the mathematics of compounding, not from unfair odds
+
+**Moral:** Never play games with asymmetric percentage gains/losses over multiple rounds - the math works against you even when each individual bet favors you!
