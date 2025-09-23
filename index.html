@@ -50,6 +50,8 @@ pre.numberSource code > span > a:first-child::before
     padding: 0 4px; width: 4em;
   }
 pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
@@ -208,8 +210,12 @@ window.Quarto = {
 </div>
 </section>
 </section>
-<section id="the-expected-value-after-1-flip-is-1050.-this-is-because-you-have-a-50-percent-chance-of-winning-500-.51000-bringing-your-account-to-1500-and-a-50-percent-chance-of-losing-400-bring-your-account-to-600.-15006002-is-1050.-this-is-the-expected-value-for-the-account-after-1-flip.-this-is-a-postive-value-so-you-would-expect-on-any-individual-flip-to-end-with-more-then-you-started-with." class="level2">
-<h2 class="anchored" data-anchor-id="the-expected-value-after-1-flip-is-1050.-this-is-because-you-have-a-50-percent-chance-of-winning-500-.51000-bringing-your-account-to-1500-and-a-50-percent-chance-of-losing-400-bring-your-account-to-600.-15006002-is-1050.-this-is-the-expected-value-for-the-account-after-1-flip.-this-is-a-postive-value-so-you-would-expect-on-any-individual-flip-to-end-with-more-then-you-started-with.">1/2: The expected value after 1 flip is <span class="math inline">\(1,050. This is because you have a 50 percent chance of winning 500\)</span> (.5*1000), bringing your account to <span class="math inline">\(1500 and a 50 percent chance of losing 400\)</span> bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip. This is a postive value so you would expect on any individual flip to end with more then you started with.</h2>
+<section id="expected-value-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="expected-value-analysis">1: Expected Value Analysis</h2>
+</section>
+<section id="expectation-vs-reality" class="level2">
+<h2 class="anchored" data-anchor-id="expectation-vs-reality">2: Expectation vs Reality</h2>
+<p>The expected value after 1 flip is <span class="math inline">\(1,050. This is because you have a 50 percent chance of winning 500\)</span> (.5*1000), bringing your account to <span class="math inline">\(1500 and a 50 percent chance of losing 400\)</span> bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip. This is a positive value so you would expect on any individual flip to end with more than you started with.</p>
 <section id="time-series-simulation" class="level3">
 <h3 class="anchored" data-anchor-id="time-series-simulation">Time Series Simulation</h3>
 <div class="cell">
@@ -295,8 +301,9 @@ window.Quarto = {
 </div>
 </section>
 </section>
-<section id="i-would-not-be-happy-as-the-account-balance-over-time-dwindled-down.-this-is-because-after-losing-40-you-need-to-win-66-to-gain-back-to-what-was-lost.-with-each-win-only-giving-50-over-time-the-account-balance-will-dwindle-down." class="level2">
-<h2 class="anchored" data-anchor-id="i-would-not-be-happy-as-the-account-balance-over-time-dwindled-down.-this-is-because-after-losing-40-you-need-to-win-66-to-gain-back-to-what-was-lost.-with-each-win-only-giving-50-over-time-the-account-balance-will-dwindle-down.">3 I would not be happy as the account balance over time dwindled down. This is because after losing 40% you need to win 66% to gain back to what was lost. With each win only giving 50% over time the account balance will dwindle down.</h2>
+<section id="single-simulation-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="single-simulation-analysis">3: Single Simulation Analysis</h2>
+<p>I would not be happy as the account balance over time dwindled down. This is because after losing 40% you need to win 66% to gain back to what was lost. With each win only giving 50% over time the account balance will dwindle down without large amounts of luck.</p>
 </section>
 <section id="multiple-simulations-100-runs" class="level2">
 <h2 class="anchored" data-anchor-id="multiple-simulations-100-runs">4: Multiple Simulations (100 runs)</h2>
@@ -418,9 +425,10 @@ window.Quarto = {
 <p>Distribution of final account balances after 35 years (100 simulations)</p>
 </div>
 </div>
+<section id="multiple-simulations-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="multiple-simulations-analysis">Multiple Simulations Analysis</h3>
+<p>I would not be happy because the distribution shows an extreme skew to the right. This is because most outcomes are that you lose money and end up with less than $1,000. Even though the expected value of the single flip is positive, over time the 40% drawdowns won’t be won back without a larger than expected amount of wins.</p>
 </section>
-<section id="i-would-not-be-happy-because-the-distribution-shows-a-extreme-skew-to-the-right.-this-is-because-most-outcomes-are-that-you-lose-money-and-end-up-with-less-the-100.-even-though-the-expected-value-of-the-single-flip-is-postive-over-time-the-40-drawdwons-wont-be-won-back-without-a-larger-then-expedcted-amount-of-wins." class="level2">
-<h2 class="anchored" data-anchor-id="i-would-not-be-happy-because-the-distribution-shows-a-extreme-skew-to-the-right.-this-is-because-most-outcomes-are-that-you-lose-money-and-end-up-with-less-the-100.-even-though-the-expected-value-of-the-single-flip-is-postive-over-time-the-40-drawdwons-wont-be-won-back-without-a-larger-then-expedcted-amount-of-wins.">4 I would not be happy because the distribution shows a extreme skew to the right. This is because most outcomes are that you lose money and end up with less the 1,00$. Even though the expected value of the single flip is postive, over time the 40% drawdwons won’t be won back without a larger then expedcted amount of wins.</h2>
 </section>
 <section id="probability-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="probability-analysis">5: Probability Analysis</h2>
@@ -499,14 +507,14 @@ Key Probability Insights:</code></pre>
 <pre><code>Probability of extreme success (&gt;$100,000): 2.0% </code></pre>
 </div>
 </div>
+<section id="probability-analysis-discussion" class="level3">
+<h3 class="anchored" data-anchor-id="probability-analysis-discussion">Probability Analysis Discussion</h3>
+<p>The probability of ending with an account balance over $1,000 is around 21%. This is due to the fact that the 40% drawdowns require a win rate greater than 50% to get back to starting balance.</p>
 </section>
-<section id="the-probabily-of-ending-with-an-account-balance-over-1000-is-around-21.-this-is-due-to-the-fact-that-the-40-drawdowns-require-a-win-rate-greater-then-50-to-get-back-to-starting-balance." class="level2">
-<h2 class="anchored" data-anchor-id="the-probabily-of-ending-with-an-account-balance-over-1000-is-around-21.-this-is-due-to-the-fact-that-the-40-drawdowns-require-a-win-rate-greater-then-50-to-get-back-to-starting-balance.">5 The probabily of ending with an account balance over 1,000$ is around 21%. This is due to the fact that the 40$ drawdowns require a win rate greater then 50% to get back to starting balance.</h2>
 </section>
 <section id="the-counter-intuitive-lesson" class="level2">
 <h2 class="anchored" data-anchor-id="the-counter-intuitive-lesson">The Counter-Intuitive Lesson</h2>
-<p>This demonstrates <strong>path-dependent multiplicative processes</strong> where: - Each bet seems favorable (EV = +$50) - But compounded over time, most participants lose - Early losses are devastating due to asymmetric percentage changes - The “house edge” emerges from the mathematics of compounding, not from unfair odds</p>
-<p>Never play games with asymmetric percentage gains/losses over multiple rounds - the math works against you even when each individual bet favors you. 🎲💸</p>
+<p>This demonstrates a situation where - Each bet seems favorable (EV = +$50) - But compounded over time, most participants lose - Early losses are devastating due to asymmetric percentage changes - The “house edge” emerges from the geometric mean. This shows how you can lose overtime in games where each individiual bet favors you due to larger losses then wins.</p>
 </section>
 <section id="new-game-50-account-bet-strategy" class="level2">
 <h2 class="anchored" data-anchor-id="new-game-50-account-bet-strategy">6 New Game: 50% Account Bet Strategy</h2>
@@ -719,6 +727,10 @@ Key Probability Insights:</code></pre>
 </section>
 <section id="analysis-of-new-game-strategy" class="level3">
 <h3 class="anchored" data-anchor-id="analysis-of-new-game-strategy">Analysis of New Game Strategy</h3>
+</section>
+<section id="new-game-strategy-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="new-game-strategy-analysis">New Game Strategy Analysis</h3>
+<p>The new game strategy has a probability of ending with over $10,000 of around 5%. This is because the new strategy reduces the chances of taking extreme losses early. This just barely edges out the other strategy in terms of getting over $10,000 (5% vs 4%). This strategy does have a much higher chance of profit with 49% of my simulations ending over $1,000 compared to 21%. This still points to this game not being one you would want to play as still over half the time you would lose money. I would say the new game is safer but if I was advising a 25 year old I would suggest not playing either game as neither have a &gt;50% chance to make a profit.</p>
 </section>
 </section>
 </section>
