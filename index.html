@@ -71,35 +71,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="index_files/libs/bootstrap/bootstrap-d6a003b94517c951b2d65075d42fb01b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 </head>
 
@@ -210,12 +181,9 @@ window.Quarto = {
 </div>
 </section>
 </section>
-<section id="expected-value-analysis" class="level2">
-<h2 class="anchored" data-anchor-id="expected-value-analysis">1: Expected Value Analysis</h2>
-</section>
-<section id="expectation-vs-reality" class="level2">
-<h2 class="anchored" data-anchor-id="expectation-vs-reality">2: Expectation vs Reality</h2>
-<p>The expected value after 1 flip is <span class="math inline">\(1,050. This is because you have a 50 percent chance of winning 500\)</span> (.5*1000), bringing your account to <span class="math inline">\(1500 and a 50 percent chance of losing 400\)</span> bring your account to 600. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip. This is a positive value so you would expect on any individual flip to end with more than you started with.</p>
+<section id="expected-value-analysis-and-2-expectation-vs-reality" class="level2">
+<h2 class="anchored" data-anchor-id="expected-value-analysis-and-2-expectation-vs-reality">1: Expected Value Analysis and 2: Expectation vs Reality</h2>
+<p>The expected value after 1 flip is 1,050 dollars . This is because you have a 50 percent chance of winning 500 dollars (.5*1000), bringing your account to 1500 dollars and a 50 percent chance of losing 400 dollars bring your account to 600 dollars. (1500+600)/2 is 1050. This is the expected value for the account after 1 flip. This is a positive value so you would expect on any individual flip to end with more than you started with.</p>
 <section id="time-series-simulation" class="level3">
 <h3 class="anchored" data-anchor-id="time-series-simulation">Time Series Simulation</h3>
 <div class="cell">
@@ -303,7 +271,7 @@ window.Quarto = {
 </section>
 <section id="single-simulation-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="single-simulation-analysis">3: Single Simulation Analysis</h2>
-<p>I would not be happy as the account balance over time dwindled down. This is because after losing 40% you need to win 66% to gain back to what was lost. With each win only giving 50% over time the account balance will dwindle down without large amounts of luck.</p>
+<p>I would not be happy as the account balance over time dwindled down. This is because after losing 40% you need to win 66% to gain back to what was lost. With each win only giving 50% over time the account balance will dwindle down without large amounts of luck. This also shows how a early loss can make it so you never get back to even balance again.</p>
 </section>
 <section id="multiple-simulations-100-runs" class="level2">
 <h2 class="anchored" data-anchor-id="multiple-simulations-100-runs">4: Multiple Simulations (100 runs)</h2>
